@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-win/
+
+# PyInstaller
+build/pyinstaller/
+dist/
+*.spec
+
+# Build outputs
+*.tar.gz
+*.AppImage
+
+# Local state
+core-viewer/citations_db.json.tmp
+*.log
+
+# Editors
+.vscode/
+.idea/
+*.swp
+.DS_Store

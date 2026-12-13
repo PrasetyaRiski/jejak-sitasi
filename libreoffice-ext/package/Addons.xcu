@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:component-data xmlns:oor="http://openoffice.org/2001/registry" 
+                    xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+                    oor:name="Addons" 
+                    oor:package="org.openoffice.Office">
+  <node oor:name="AddonUI">
+    
+    <!-- Top Menu: Jejak Sitasi -->
+    <node oor:name="OfficeMenuBar">
+      <node oor:name="org.jejaksitasi.menu" oor:op="replace">
+        <prop oor:name="Title" oor:type="xs:string">
+          <value xml:lang="en">Jejak Sitasi</value>
+          <value xml:lang="id">Jejak Sitasi</value>
+        </prop>
+        <node oor:name="Submenu">
+          <node oor:name="m0" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string">
+              <value>service:org.jejaksitasi.WriterExtension?panel</value>
+            </prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en">Citation Panel...</value>
+              <value xml:lang="id">Buka Panel Rujukan &amp; Sitasi...</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string">
+              <value>_self</value>
+            </prop>
+          </node>
+
+          <node oor:name="m1" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string">
+              <value>service:org.jejaksitasi.WriterExtension?verify</value>
+            </prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en">Verify Citation Under Cursor</value>
+              <value xml:lang="id">Verifikasi Sitasi pada Kursor</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string">
+              <value>_self</value>
+            </prop>
+          </node>
+
+          <node oor:name="m2" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string">
+              <value>service:org.jejaksitasi.WriterExtension?renumber</value>
+            </prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en">Renumber Citations in Document</value>
+              <value xml:lang="id">Rapikan Penomoran Sitasi Dokumen</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string">
+              <value>_self</value>
+            </prop>
+          </node>
+          
+          <node oor:name="m3" oor:op="replace">
+            <prop oor:name="URL" oor:type="xs:string">
+              <value>service:org.jejaksitasi.WriterExtension?studio</value>
+            </prop>
+            <prop oor:name="Title" oor:type="xs:string">
+              <value xml:lang="en">Open Evidence PDF Studio</value>
+              <value xml:lang="id">Buka Studio PDF &amp; Highlighter</value>
+            </prop>
+            <prop oor:name="Target" oor:type="xs:string">
+              <value>_self</value>
+            </prop>
+          </node>
+        </node>
+      </node>
+    </node>
+
+    <!-- Toolbar: Jejak Sitasi -->
+    <node oor:name="OfficeToolBar">
+      <node oor:name="org.jejaksitasi.toolbar" oor:op="replace">
+        <prop oor:name="Title" oor:type="xs:string">
+          <value>Jejak Sitasi</value>
+        </prop>
+        <node oor:name="t1" oor:op="replace">
+          <prop oor:name="URL" oor:type="xs:string">
+            <value>service:org.jejaksitasi.WriterExtension?panel</value>
+          </prop>
+          <prop oor:name="Title" oor:type="xs:string">
+            <value>Panel Sitasi</value>
+          </prop>
+          <prop oor:name="Target" oor:type="xs:string">
+            <value>_self</value>
+          </prop>
+        </node>
+        <node oor:name="t2" oor:op="replace">
+          <prop oor:name="URL" oor:type="xs:string">
+            <value>service:org.jejaksitasi.WriterExtension?verify</value>
+          </prop>
+          <prop oor:name="Title" oor:type="xs:string">
+            <value>Verifikasi Bukti</value>
+          </prop>
+          <prop oor:name="Target" oor:type="xs:string">
+            <value>_self</value>
+          </prop>
+        </node>
+        <node oor:name="t3" oor:op="replace">
+          <prop oor:name="URL" oor:type="xs:string">
+            <value>service:org.jejaksitasi.WriterExtension?renumber</value>
+          </prop>
+          <prop oor:name="Title" oor:type="xs:string">
+            <value>Rapikan Urutan</value>
+          </prop>
+          <prop oor:name="Target" oor:type="xs:string">
+            <value>_self</value>
+          </prop>
+        </node>
+      </node>
+    </node>
+
+  </node>
+</oor:component-data>

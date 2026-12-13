@@ -1,0 +1,3 @@
+# Desktop control center dependencies (Python 3.10+)
+# QtWebEngine is included in the PySide6 meta-package.
+PySide6>=6.6

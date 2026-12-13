@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "JejakSitasi",
+  "description": "Schema for a Jejak Sitasi evidence citation linking a text claim to a specific PDF and highlighted snippet.",
+  "type": "object",
+  "required": ["id", "title", "pdfPath", "page", "quoteText"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the citation (e.g. cite-2026-001)"
+    },
+    "citeKey": {
+      "type": "string",
+      "description": "Short reference key (e.g. [1] or (Smith, 2023))"
+    },
+    "title": {
+      "type": "string",
+      "description": "Title of the paper or document"
+    },
+    "authors": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of author names"
+    },
+    "year": {
+      "type": "integer",
+      "description": "Publication year"
+    },
+    "journal": {
+      "type": "string",
+      "description": "Journal, conference, or publisher name"
+    },
+    "doi": {
+      "type": "string",
+      "description": "Digital Object Identifier (DOI)"
+    },
+    "url": {
+      "type": "string",
+      "description": "Online URL or publisher link"
+    },
+    "pdfPath": {
+      "type": "string",
+      "description": "Local file path or URL to the source PDF document"
+    },
+    "pdfHash": {
+      "type": "string",
+      "description": "SHA-256 hash of the PDF file to ensure integrity"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1-based page number where the evidence is located"
+    },
+    "quoteText": {
+      "type": "string",
+      "description": "Exact text quote / evidence snippet referenced from the PDF"
+    },
+    "contextBefore": {
+      "type": "string",
+      "description": "A few words immediately preceding the quote to disambiguate identical sentences"
+    },
+    "contextAfter": {
+      "type": "string",
+      "description": "A few words immediately following the quote to disambiguate identical sentences"
+    },
+    "textCoordinates": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" }
+      },
+      "description": "Bounding box coordinates of the highlight on the PDF page (optional)"
+    },
+    "mendeleyId": {
+      "type": "string",
+      "description": "Associated Mendeley document or annotation ID"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional notes or comments from author / reviewer"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

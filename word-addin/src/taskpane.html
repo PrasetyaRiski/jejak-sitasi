@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jejak Sitasi — Panel Sitasi Word</title>
+  <!-- Office JavaScript API -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <div class="header">
+    <div class="brand-title">
+      <span>Jejak Sitasi</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px;">
+      <button class="btn-icon" id="btnRefreshList" title="Segarkan data rujukan">&#8635;</button>
+      <span class="server-badge" id="statusBadge">Server Aktif</span>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabInsert">Pustaka & Sitasi</button>
+    <button class="tab-btn" id="tabReview">Verifikasi</button>
+    <button class="tab-btn" id="tabViewer">PDF Viewer</button>
+  </div>
+
+  <!-- TAB 1: Mendeley-like Citation Side Panel -->
+  <div id="panelInsert">
+    <!-- Search Bar -->
+    <div class="search-box">
+      <input type="text" id="citeSearchInput" placeholder="Cari rujukan (judul, penulis, tahun)..." autocomplete="off">
+      <button class="btn-clear" id="btnClearSearch" title="Hapus pencarian">&times;</button>
+    </div>
+
+    <!-- Format Bar -->
+    <div class="format-card">
+      <label for="citeFormatStyle">Format Sitasi:</label>
+      <select id="citeFormatStyle">
+        <option value="number">[1] Nomor Dokumen (IEEE/Vancouver)</option>
+        <option value="author-year">(Penulis, Tahun) (APA/Harvard)</option>
+        <option value="superscript">&#185; Superscript (Nature/AMA)</option>
+      </select>
+    </div>
+
+    <!-- Header List with Count -->
+    <div class="list-header">
+      <span class="list-title">Daftar Rujukan</span>
+      <span class="list-count" id="citeCountBadge">0 rujukan</span>
+    </div>
+
+    <!-- Scrollable Citation List -->
+    <div class="cite-list-container" id="citeListContainer">
+      <div class="loading-state">Memuat daftar rujukan...</div>
+    </div>
+
+    <!-- Selected Citation Detail Card -->
+    <div class="card detail-card" id="citeDetailCard" style="display: none;">
+      <div class="card-title">
+        <span>Detail Rujukan Terpilih</span>
+        <span class="badge-evidence" id="detailBadgeEvidence">Ada Bukti</span>
+      </div>
+      <h4 class="paper-title" id="detailTitle">-</h4>
+      <div class="paper-meta">
+        <div id="detailAuthors">Penulis: -</div>
+        <div id="detailJournalYear">Tahun: -, Jurnal: -</div>
+        <div id="detailPage">Halaman PDF: -</div>
+      </div>
+
+      <div class="evidence-box">
+        <div class="evidence-label">Kutipan Bukti (Quote):</div>
+        <div class="evidence-quote" id="detailQuoteText">"..."</div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="btnInsertToDoc">
+          Sisipkan ke Naskah Word
+        </button>
+        <button class="btn btn-secondary" id="btnInsertAndFocus">
+          Sisip & Buka Bukti di Desktop
+        </button>
+        <button class="btn btn-subtle" id="btnFocusSelected">
+          Lihat Bukti PDF di Desktop
+        </button>
+      </div>
+    </div>
+
+    <!-- Utilities Section -->
+    <div class="tools-bar">
+      <button class="btn-tool" id="btnRenumberDoc" title="Pindai dokumen dan sesuaikan urutan [1], [2], [3]...">
+        &#9881; Rapikan Penomoran Dokumen
+      </button>
+      <button class="btn-tool" id="btnLaunchAuthorViewer" title="Buka PDF Highlighter Studio untuk menandai bukti baru">
+        &#9998; Tandai Teks Baru di PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 2: Reviewer / Verifikasi Kursor -->
+  <div id="panelReview" style="display: none;">
+    <div class="card">
+      <div class="card-title">
+        <span>Sitasi Kursor Terdeteksi</span>
+        <span id="citeIdBadge" style="color: var(--primary); font-weight: bold;">--</span>
+      </div>
+      <div id="noCitationSelected" style="color: var(--text-muted); font-size: 12px; padding: 12px 0;">
+        Arahkan kursor Anda ke dalam teks rujukan (misal <code>[1]</code> atau nama penulis) di naskah Word untuk memeriksa bukti rujukan otomatis.
+      </div>
+      <div id="citationDetail" style="display: none;">
+        <h4 class="paper-title" id="revTitle">Memuat artikel...</h4>
+        <div class="paper-meta">
+          <div id="revAuthors">Penulis: -</div>
+          <div id="revJournal">Jurnal: -</div>
+          <div id="revPage">Halaman PDF: -</div>
+        </div>
+        <div class="card-title" style="margin-top: 10px;">Bukti Teks (Quote):</div>
+        <div class="evidence-quote" id="revQuote">"..."</div>
+        
+        <div style="margin-top: 12px;">
+          <button class="btn btn-primary" id="btnOpenInViewer">
+            Buka & Sorot di Viewer Desktop
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Embedded PDF Viewer -->
+  <div id="panelViewer" style="display: none;">
+    <div class="iframe-container">
+      <iframe id="embeddedViewerFrame" src="http://127.0.0.1:8989/viewer?inApp=1"></iframe>
+    </div>
+  </div>
+
+  <footer class="taskpane-footer">
+    Jejak Sitasi v1.1.0 &bull; Dikembangkan oleh <a href="https://prasetyarizki.my.id" target="_blank" rel="noopener">Prasetya Riski Wa'afan</a> &bull; Universitas Muhammadiyah Ponorogo
+  </footer>
+
+  <script src="taskpane.js"></script>
+</body>
+</html>

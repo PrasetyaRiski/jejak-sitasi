@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f1ea">
+  <title>Jejak Sitasi — Verifikasi Bukti Sitasi</title>
+  <link rel="icon" type="image/png" href="icon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="./pdfjs/pdf.min.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+          <path d="M5 2.5h7l3.5 3.5v11a.8.8 0 0 1-.8.8H5a.8.8 0 0 1-.8-.8V3.3a.8.8 0 0 1 .8-.8Z"
+                stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M6.8 10.4h6.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+          <path d="M6.8 13.4h4.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand-name">Jejak&nbsp;Sitasi</span>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="doc-title" id="headerDocTitle">Belum ada dokumen</span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="segmented" role="group" aria-label="Mode kerja">
+        <button type="button" id="btnReviewerMode" class="seg is-active" aria-pressed="true"
+                title="Mode verifikasi: bukti langsung disorot">Reviewer</button>
+        <button type="button" id="btnAuthorMode" class="seg" aria-pressed="false"
+                title="Mode penulis: blok teks untuk membuat rujukan">Penulis</button>
+      </div>
+
+      <div class="control" role="group" aria-label="Navigasi halaman">
+        <button type="button" id="btnPrevPage" class="icon-btn" aria-label="Halaman sebelumnya" title="Halaman sebelumnya">‹</button>
+        <span class="readout"><span id="pageNum">1</span><span class="readout-sep">/</span><span id="pageCount">–</span></span>
+        <button type="button" id="btnNextPage" class="icon-btn" aria-label="Halaman berikutnya" title="Halaman berikutnya">›</button>
+      </div>
+
+      <div class="control" role="group" aria-label="Zoom">
+        <button type="button" id="btnZoomOut" class="icon-btn" aria-label="Perkecil" title="Perkecil">−</button>
+        <span class="readout readout--fixed" id="zoomLevel">125%</span>
+        <button type="button" id="btnZoomIn" class="icon-btn" aria-label="Perbesar" title="Perbesar">+</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <aside class="sidebar" aria-label="Panel rujukan">
+
+      <!-- Rujukan aktif ------------------------------------------------- -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="eyebrow">Rujukan aktif</span>
+          <span class="badge badge--muted" id="badgeStatus">Belum dipilih</span>
+        </div>
+
+        <h1 class="paper-title" id="paperTitle">Pilih rujukan dari daftar</h1>
+
+        <dl class="meta">
+          <div class="meta-row"><dt>Penulis</dt><dd id="paperAuthors">–</dd></div>
+          <div class="meta-row"><dt>Jurnal</dt><dd id="paperJournal">–</dd></div>
+          <div class="meta-row"><dt>Tahun</dt><dd id="paperYear">–</dd></div>
+          <div class="meta-row"><dt>DOI</dt><dd id="paperDoi" class="mono">–</dd></div>
+        </dl>
+      </section>
+
+      <!-- Bukti ----------------------------------------------------------- -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="eyebrow">Bukti teks</span>
+          <span class="page-chip">Halaman <span id="evidencePage">1</span></span>
+        </div>
+
+        <blockquote class="evidence is-empty" id="quoteText">
+          Belum ada kutipan bukti untuk rujukan ini.
+        </blockquote>
+
+        <div class="panel-actions">
+          <button type="button" id="btnScrollToQuote" class="btn btn--ghost" title="Lompat ke teks yang disorot">
+            Lompat ke sorotan
+          </button>
+          <button type="button" id="btnCopyTag" class="btn btn--ghost" title="Salin tag untuk Word atau LibreOffice">
+            Salin tag
+          </button>
+        </div>
+
+        <div class="tag-row">
+          <span class="tag-label">Tag</span>
+          <code id="citationTagDisplay">–</code>
+        </div>
+      </section>
+
+      <!-- Daftar ---------------------------------------------------------- -->
+      <section class="panel panel--list">
+        <div class="panel-head">
+          <span class="eyebrow">Daftar rujukan <span class="count" id="citationCount">0</span></span>
+          <button type="button" id="btnRefreshList" class="btn btn--ghost btn--sm">Muat ulang</button>
+        </div>
+
+        <input type="search" id="citationSearch" class="search" autocomplete="off"
+               placeholder="Cari judul, penulis, atau kunci…" aria-label="Cari rujukan">
+
+        <div class="citation-list" id="citationsList">
+          <!-- diisi app.js -->
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- Panggung PDF ------------------------------------------------------ -->
+    <section class="stage" id="viewerContainer" tabindex="-1" aria-label="Area dokumen">
+
+      <div class="page-frame" id="pdfPageWrapper" hidden>
+        <canvas id="pdfCanvas"></canvas>
+        <div class="textLayer" id="textLayer"></div>
+      </div>
+
+      <div class="stage-state" id="viewerState">
+        <p class="state-title">Menyiapkan viewer…</p>
+        <p class="state-text">Memuat pustaka rujukan dari server lokal.</p>
+      </div>
+
+      <div class="selection-tooltip" id="selectionTooltip">
+        <button type="button" id="btnCiteSelection" class="btn btn--primary btn--sm">
+          Jadikan rujukan
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Dialog: sitasi baru ---------------------------------------------- -->
+  <div class="modal-overlay" id="citationModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Bukti baru</p>
+          <h2 id="modalHeading">Simpan kutipan sebagai rujukan</h2>
+        </div>
+        <button type="button" id="btnCancelModal" class="icon-btn" aria-label="Tutup dialog" title="Tutup">✕</button>
+      </div>
+
+      <label class="attach" id="attachRow" hidden>
+        <input type="checkbox" id="modalAttachExisting" checked>
+        <span class="attach-text">
+          Perbarui rujukan aktif <strong id="attachTitle">–</strong>
+          <span class="attach-hint">Metadata tetap; hanya halaman dan teks bukti yang diperbarui.</span>
+        </span>
+      </label>
+
+      <div class="field">
+        <label for="modalTitle">Judul makalah</label>
+        <input type="text" id="modalTitle" placeholder="Contoh: Attention Is All You Need">
+      </div>
+
+      <div class="field">
+        <label for="modalAuthors">Penulis <span class="hint">pisahkan dengan koma</span></label>
+        <input type="text" id="modalAuthors" placeholder="Vaswani, A., Shazeer, N.">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="modalYear">Tahun</label>
+          <input type="number" id="modalYear" value="2026">
+        </div>
+        <div class="field">
+          <label for="modalPage">Halaman PDF</label>
+          <input type="number" id="modalPage" value="1" min="1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="modalDoi">DOI / URL jurnal <span class="hint">opsional</span></label>
+        <input type="text" id="modalDoi" placeholder="10.1145/xxxxxxx">
+      </div>
+
+      <div class="field">
+        <label for="modalQuote">Teks bukti terpilih</label>
+        <textarea id="modalQuote" readonly></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnSaveModal" class="btn btn--primary">Simpan &amp; dapatkan tag</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <script src="./highlighter.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
